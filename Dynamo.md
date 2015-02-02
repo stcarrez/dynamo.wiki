@@ -6,10 +6,10 @@ dynamo - Ada Application Generator
 ## SYNOPSIS
 
 *dynamo* [ -v ] [ -o
-_directory _ ] [ -t
-_templates _ ] [ -c
-_config-dir _ ]
-_command _ 
+_directory_ ] [ -t
+_templates_ ] [ -c
+_config-dir_ ]
+_command_ 
 
 ## DESCRIPTION
 
