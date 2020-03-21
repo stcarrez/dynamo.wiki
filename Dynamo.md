@@ -39,7 +39,7 @@ layout is necessary, the
 To deploy an application on a production server, the
 *dist* command can be used to prepare the distribution tree, merge various files and directories,
 perform CSS and Javascript compression by using the
-*yui-compressor* or other tools.
+*yui-compressor*, *closure* or other tools.
 
 _dynamo_ uses the
 *dynamo.xml* file to get information on the project and customize the generation.  It scans the
@@ -71,9 +71,10 @@ templates provided by _dynamo_.
 ## COMMANDS
 
 
+
 ### The create-project command
 ```
-dynamo create-project [-l {apache|gpl|bsd3|mit|proprietary}] [--web] [--gtk] [--tool] [--ado] name author email
+dynamo create-project [-l {apache|gpl|bsd3|mit|proprietary}] [--web] [--gtk] [--lib] [--tool] [--ado] name author email
 ```
 
 Create a new project in the current working directory or in the
@@ -81,7 +82,7 @@ directory specified by the
 _-o_ option.  The project name should be a valid Ada identifier.  It represents the Ada root
 package name for the project.  The command creates a set of Ada files, a configure script,
 a Makefile as well as a
-_gnatmake_ build file.  The application can be immediately compiled to obtain a web server that is ready
+_gprbuild_ build file.  The application can be immediately compiled to obtain a web server that is ready
 to run.  The
 *-l* option allows to choose the license headers.  The tool supports the generation
 of Apache, the GNU license or a proprietary license.  The author's name and email address
@@ -89,6 +90,7 @@ can be specified in the command line so that the license headers integrates them
 
 The project type is controlled by one of the
 *--web* ,
+*--lib* ,
 *--tool* ,
 *--gtk* or
 *--ado* option.  When
@@ -97,7 +99,10 @@ project does not use Ada Server Faces nor Ada Web Application.  When
 *--web* option is specified, a full web application based on ASF and AWA is created.  The
 *--web* is the default if no other option is specified.
 The
+*--lib* option is helpful to generate a simple library with static or shared library support.
+The
 *--gtk* option generates a Gtk Ada application.
+
 
 ### The dist command
 ```
@@ -112,9 +117,11 @@ be copied.  For some files, it is possible to execute an external application th
 do some transformation on the source file and prepare it for the installation.
 For example the
 _package.xml_ description can compress the Javascript and CSS files by using the
-*yui-compressor* tool.  Images can be optimized by using
+*yui-compressor*, or
+*closure* tool.  Images can be optimized by using
 *pngcrush* or
 *jpegtran.* 
+
 ### The create-database command
 ```
 dynamo create-database model [connection] admin-user [admin-password]
@@ -150,6 +157,7 @@ The database tables are created by using the
 _create-name-driver.sql_ script where
 _name_ represents the Dynamo project name.
 
+
 ### The create-plugin command
 ```
 dynamo create-plugin name [ada | web]
@@ -162,6 +170,7 @@ Ada sources or is a Web plugin.  The plugin can be seen as a separate small
 _Dynamo_ project that is used by a project.  Once create, the other
 _Dynamo_ commands can be executed in the new plugin.
 
+
 ### The add-layout command
 ```
 dynamo add-layout name
@@ -173,6 +182,7 @@ created, at least one layout is proposed.  By adding a new layout, the applicati
 can provide different presentation styles.  The layout files are stored in the
 *web/WEB-INF/layouts* directory.
 
+
 ### The add-page command
 ```
 dynamo add-page name
@@ -182,6 +192,7 @@ Create a new presentation page.  The presentation page is an XHTML facelet file
 which contains HTML code as well as ASF facelet components.  The presentation
 pages are stored in the
 *web* directory.
+
 
 ### The add-model command
 ```
@@ -195,6 +206,7 @@ The model mappings are stored in the
 *_project-name_*._module_.Model\fR if a module name is passed otherwise the package
 will have the name *_project-name_.Model*.  The Ada record will have the name
 *_name__Ref*.
+
 
 ### The add-module command
 ```
@@ -228,6 +240,7 @@ Each Ada bean type must be registered in the
 _Module_ package.  The generated files are intended to be modified to implement the
 module functionality.
 
+
 ### The add-module-operation command
 ```
 dynamo add-module-operation module entity operation
@@ -254,9 +267,29 @@ to add some other necessary Ada
 _with_ clauses and implement the new operation.  The default implementation creates
 a database transaction, saves the entity and commits the transaction.
 
+
+### The add-permission command
+```
+dynamo add-permission module entity
+```
+
+This command adds several permissions for the a new module in the application.
+The
+_module_ is the name of the module in the application and
+_entity_ is the name
+of the entity or database table.  Three permissions are created for the entity.
+It creates the following permissions by instantiating the
+_Security.Permissions.Definition_ package:
+```
+  entity-create
+  entity-delete
+  entity-update
+```
+
+
 ### The build-doc command
 ```
-dynamo build-doc directory
+dynamo build-doc [-markdown|-google] directory
 ```
 
 Extract the documentation from the project source files and generate the
@@ -265,6 +298,35 @@ package specification header comment is used as the main structure for
 the project documentation.  The XML files are also scanned and the documentation
 is extracted from these files.  It can be merged together with other
 documentation to build up the final project user documentation.
+
+The
+_-markdown_ option generates the documentation using the Markdown Wiki syntax and the
+_-google_ option generates a Google Code Wiki syntax.
+
+While extracting the documentation from Ada source files, a set of pre-defined
+tags are recognized:
+
+_@include {name}.ads_ can be used to include the documentation from the Ada source file.
+
+_@include-doc {path}.md_ can be used to include the external documentation by reading the file.
+The file is read and included without changes.
+
+The
+_@include-bean {path}.xml_ is dedicated to the inclusion of the
+_managed-bean_ documentation from the XML configuration files.
+
+The
+_@include-permission {path}.xml_ is dedicated to the inclusion of the
+_permission_ documentation from the XML configuration files.
+
+The
+_@include-config {path}.xml_ is dedicated to the inclusion of the
+_context-param_ documentation from the XML configuration files.
+
+The
+_@include-query {path}.xml_ is dedicated to the inclusion of the
+_SQL query_ documentation from the XML configuration files.
+
 
 ### The info command
 ```
@@ -276,12 +338,14 @@ find the
 _dynamo_ components dependencies.  It then lists the GNAT projects and the
 _dynamo_ components that are used by the current project.
 
+
 ### The help command
 ```
 dynamo help name
 ```
 
 Give an help description about a command.
+
 
 ### The generate command
 ```
@@ -312,6 +376,7 @@ _--package_ option allows to activate the generation for the package specified b
 In that case, other packages defined by the model are not generated although they could
 be referenced and used.
 
+
 ### The propset command
 ```
 dynamo propset name value
@@ -329,11 +394,14 @@ The
 commands.  These properties can be modified with the
 *propset* command.
 
+
 ### author
 This property defines the author name inserted in file headers.
 
+
 ### author_email
 The author email address inserted in file headers.
+
 
 ### gnat.project
 The GNAT project file name which is used to build the project.  By default, the GNAT
@@ -341,41 +409,58 @@ project file name is the same as the dynamo project name.  This property allows 
 specify a different name when the dynamo project name contains characters not allowed
 in GNAT project names.
 
+
 ### license
 This property controls the license header in file headers.
 The following license names are recognized:
 *gpl* *apache* *mit* *bsd3* 
+
 ### search_dirs
 This property is generated automatically by
 *dynamo* from the GNAT project paths.  It indicates the search paths
 that the Ada Web Application should use to search configuration files,
 resource bundles and XHTML presentation files.
 
+
 ### database
 The default database connection string.
 
+
+### links
+For the generated documentation, the property indicates the path of a file
+that contains links to external documentation.  The syntax of the file is
+very basic: each line describes a link with the text of the link followed
+by the link itself.
+
 ## FILES
+
 
 
 ### /usr/share/dynamo/base/generator.properties
 This configuration file is read by
 _dynamo_ to configure various installation parameters necessary for the generation.
 
+
 ### /usr/share/dynamo/base/mappings/AdaMappings.xml
 
+
 ### /usr/share/dynamo/base/mappings/MySQLMappings.xml
+
 
 ### /usr/share/dynamo/base/mappings/SQLiteMappings.xml
 These XML files define the type mapping used in the
 _dynamo_ model files.  These mapping indicate for each basic type used in the
 XML model files, what is the target Ada, MySQL or SQLite type name.
 
+
 ### /usr/share/dynamo/base/commands
 This directory contains XML files that describe additional template commands.
+
 
 ### /usr/share/dynamo/base/templates
 This directory contains the template files associated with
 _dynamo_ commands.
+
 
 ### /usr/share/dynamo/base/uml
 This directory contains the UML profiles that
@@ -383,7 +468,7 @@ _dynamo_ reads to obtain global definitions.
 
 ## SEE ALSO
 
-_gnatmake(1)_, _gcc(1)_, _yui-compressor(1)_, _pngcrush(1)_, _jpegtran(1)_
+_gprbuild(1)_, _gcc(1)_, _yui-compressor(1)_, _pngcrush(1)_, _jpegtran(1)_
 
 ## AUTHOR
 
